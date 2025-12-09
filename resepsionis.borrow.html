@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Peminjaman - Resepsionis</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand"><span class="brand-icon">E</span> E-Library</div>
+        <nav>
+          <a href="resepsionis.dashboard.html"
+            ><i class="fas fa-tachometer-alt"></i> Dashboard</a
+          >
+          <a href="resepsionis.search.html"
+            ><i class="fas fa-search"></i> Pencarian Buku</a
+          >
+          <a href="resepsionis.borrow.html" class="active"
+            ><i class="fas fa-hand-holding"></i> Peminjaman</a
+          >
+          <a href="resepsionis.return.html"
+            ><i class="fas fa-undo"></i> Pengembalian</a
+          >
+          <a href="../index.html" class="logout"
+            ><i class="fas fa-sign-out-alt"></i> Logout</a
+          >
+        </nav>
+      </aside>
+      <main class="main">
+        <header class="header">
+          <button class="hamburger" onclick="toggleSidebar()">☰</button>
+          <h2>Peminjaman</h2>
+          <div class="profile">Resepsionis</div>
+        </header>
+        <section class="content">
+          <div class="toolbar">
+            <button id="addLoanBtn">+ Tambah Peminjaman</button>
+          </div>
+          <div class="panel" id="loanForm" style="display: none">
+            <label
+              >Nama Buku<input id="loanBook" placeholder="Belajar JavaScript"
+            /></label>
+            <label
+              >Nama Anggota<input id="loanMember" placeholder="Ahmad Rahman"
+            /></label>
+            <label>Tanggal Pinjam<input id="borrowDate" type="date" /></label>
+            <label>Tanggal Kembali<input id="returnDate" type="date" /></label>
+            <div class="modal-actions">
+              <button id="borrowBtn" type="button" onclick="doBorrow()">
+                Proses Peminjaman
+              </button>
+              <button
+                id="cancelBtn"
+                type="button"
+                onclick="cancelEdit()"
+                style="display: none"
+              >
+                Batal
+              </button>
+            </div>
+          </div>
+          <div class="panel">
+            <h4>Daftar Peminjaman Aktif</h4>
+            <table id="loansTable">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Buku</th>
+                  <th>Anggota</th>
+                  <th>Tanggal Pinjam</th>
+                  <th>Tanggal Kembali</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Custom Confirmation Dialog -->
+    <div id="confirmDialog" class="modal" style="display: none">
+      <div class="modal-box">
+        <h3>Konfirmasi Hapus</h3>
+        <p>Apakah Anda yakin ingin menghapus peminjaman ini?</p>
+        <div class="modal-actions">
+          <button onclick="confirmDelete(true)">Iya</button>
+          <button onclick="confirmDelete(false)">Tidak</button>
+        </div>
+      </div>
+    </div>
+    <script src="app.js"></script>
+    <script>
+      let editingLoanId = null;
+      let deleteLoanId = null;
+      let isProcessing = false;
+
+      function enableBorrowBtn() {
+        const borrowBtn = document.getElementById("borrowBtn");
+        borrowBtn.disabled = false;
+        isProcessing = false;
+      }
+
+      function doBorrow() {
+        const borrowBtn = document.getElementById("borrowBtn");
+        borrowBtn.disabled = false; // Ensure button is enabled
+        console.log("doBorrow called");
+        const mid = document.getElementById("loanMember").value.trim();
+        const bid = document.getElementById("loanBook").value.trim();
+        const borrowDateStr = document.getElementById("borrowDate").value;
+        const returnDateStr = document.getElementById("returnDate").value;
+        console.log("Values:", { mid, bid, borrowDateStr, returnDateStr });
+        if (!mid || !bid || !borrowDateStr || !returnDateStr)
+          return alert("Isi semua field");
+
+        const book = window.DATA.books.find((b) => b.title === bid);
+        console.log("Book found:", book);
+        if (!book) return alert("Buku tidak ditemukan");
+
+        const member = window.DATA.members.find((m) => m.name === mid);
+        console.log("Member found:", member);
+        if (!member) return alert("Anggota tidak ditemukan");
+
+        const borrowDate = new Date(borrowDateStr);
+        const returnDate = new Date(returnDateStr);
+
+        if (editingLoanId) {
+          // Update existing loan
+          const loanIndex = window.DATA.loans.findIndex(
+            (l) => l.id === editingLoanId
+          );
+          if (loanIndex !== -1) {
+            // Restore old book's availability
+            const oldBook = window.DATA.books.find(
+              (b) => b.title === window.DATA.loans[loanIndex].book
+            );
+            if (oldBook) oldBook.available = true;
+
+            // Check if new book is available (if different)
+            if (window.DATA.loans[loanIndex].book !== bid && !book.available) {
+              return alert("Buku sedang dipinjam");
+            }
+
+            window.DATA.loans[loanIndex] = {
+              ...window.DATA.loans[loanIndex],
+              member: mid,
+              book: bid,
+              borrowDate: borrowDate.toLocaleDateString(),
+              returnDate: returnDate.toLocaleDateString(),
+            };
+            book.available = false;
+            alert("Peminjaman berhasil diupdate");
+          }
+          cancelEdit();
+        } else {
+          // New loan
+          if (!book.available) return alert("Buku sedang dipinjam");
+          book.available = false;
+          const newLoan = {
+            id:
+              "L" + (window.DATA.loans.length + 1).toString().padStart(3, "0"),
+            member: mid,
+            book: bid,
+            borrowDate: borrowDate.toLocaleDateString(),
+            returnDate: returnDate.toLocaleDateString(),
+            status: "Aktif",
+          };
+          console.log("New loan:", newLoan);
+          window.DATA.loans.push(newLoan);
+          console.log("Loans array:", window.DATA.loans);
+          alert("Peminjaman berhasil");
+        }
+
+        renderLoans();
+        // Clear form fields
+        document.getElementById("loanMember").value = "";
+        document.getElementById("loanBook").value = "";
+        document.getElementById("borrowDate").value = "";
+        document.getElementById("returnDate").value = "";
+        // Ensure button is enabled
+        document.getElementById("borrowBtn").disabled = false;
+        // Hide form and show add button
+        document.getElementById("loanForm").style.display = "none";
+        document.getElementById("addLoanBtn").style.display = "inline-block";
+      }
+
+      function renderLoans() {
+        const tbody = document.querySelector("#loansTable tbody");
+        tbody.innerHTML = "";
+        window.DATA.loans.forEach((l, i) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td>${l.id}</td><td>${l.book}</td><td>${l.member}</td><td>${l.borrowDate}</td><td>${l.returnDate}</td><td>${l.status}</td><td><button class="btn small" onclick="editLoan('${l.id}')"><i class="fas fa-edit"></i></button> <button class="btn danger small" onclick="deleteLoan('${l.id}')"><i class="fas fa-trash"></i></button></td>`;
+          tbody.appendChild(tr);
+        });
+        // Ensure borrow button is always enabled after rendering
+        enableBorrowBtn();
+      }
+
+      function editLoan(id) {
+        const loan = window.DATA.loans.find((l) => l.id === id);
+        if (!loan) return alert("Peminjaman tidak ditemukan");
+
+        // Fill form with loan data
+        document.getElementById("loanMember").value = loan.member;
+        document.getElementById("loanBook").value = loan.book;
+
+        // Convert date strings back to date format for input
+        const borrowDate = new Date(loan.borrowDate);
+        const returnDate = new Date(loan.returnDate);
+        document.getElementById("borrowDate").value = borrowDate
+          .toISOString()
+          .split("T")[0];
+        document.getElementById("returnDate").value = returnDate
+          .toISOString()
+          .split("T")[0];
+
+        // Change button text and show cancel button
+        document.getElementById("borrowBtn").textContent = "Update Peminjaman";
+        document.getElementById("cancelBtn").style.display = "inline-block";
+
+        // Show form and hide add button
+        document.getElementById("loanForm").style.display = "block";
+        document.getElementById("addLoanBtn").style.display = "none";
+
+        editingLoanId = id;
+      }
+
+      function cancelEdit() {
+        editingLoanId = null;
+        const borrowBtn = document.getElementById("borrowBtn");
+        borrowBtn.textContent = "Proses Peminjaman";
+        borrowBtn.disabled = false;
+        document.getElementById("cancelBtn").style.display = "none";
+        // Clear form fields
+        document.getElementById("loanMember").value = "";
+        document.getElementById("loanBook").value = "";
+        document.getElementById("borrowDate").value = "";
+        document.getElementById("returnDate").value = "";
+        // Ensure button is always enabled
+        borrowBtn.disabled = false;
+      }
+
+      function deleteLoan(id) {
+        deleteLoanId = id;
+        const dialog = document.getElementById("confirmDialog");
+        dialog.style.display = "block";
+        dialog.setAttribute("aria-hidden", "false");
+      }
+
+      function confirmDelete(confirmed) {
+        const dialog = document.getElementById("confirmDialog");
+        dialog.style.display = "none";
+        dialog.setAttribute("aria-hidden", "true");
+        if (confirmed && deleteLoanId) {
+          // Find the loan before filtering
+          const loanToDelete = window.DATA.loans.find(
+            (l) => l.id === deleteLoanId
+          );
+          // Filter out the loan
+          window.DATA.loans = window.DATA.loans.filter(
+            (l) => l.id !== deleteLoanId
+          );
+          // Restore book availability
+          if (loanToDelete) {
+            const book = window.DATA.books.find(
+              (b) => b.title === loanToDelete.book
+            );
+            if (book) book.available = true;
+          }
+          renderLoans();
+          alert("Peminjaman berhasil dihapus");
+        }
+        deleteLoanId = null;
+        // Ensure borrow button is always enabled after delete operation
+        enableBorrowBtn();
+      }
+
+      document.getElementById("addLoanBtn").addEventListener("click", () => {
+        document.getElementById("loanForm").style.display = "block";
+        document.getElementById("addLoanBtn").style.display = "none";
+      });
+
+      renderLoans();
+    </script>
+    <script>
+      function toggleSidebar() {
+        const sidebar = document.querySelector(".sidebar");
+        sidebar.classList.toggle("open");
+      }
+      document.querySelector(".logout").addEventListener("click", function (e) {
+        if (!confirm("Apakah Anda yakin ingin keluar?")) {
+          e.preventDefault();
+        }
+      });
+    </script>
+  </body>
+</html>

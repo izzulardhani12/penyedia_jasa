@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Pencarian Buku - Resepsionis</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand"><span class="brand-icon">E</span> E-Library</div>
+        <nav>
+          <a href="resepsionis.dashboard.html"
+            ><i class="fas fa-tachometer-alt"></i> Dashboard</a
+          >
+          <a href="resepsionis.search.html" class="active"
+            ><i class="fas fa-search"></i> Pencarian Buku</a
+          >
+          <a href="resepsionis.borrow.html"
+            ><i class="fas fa-hand-holding"></i> Peminjaman</a
+          >
+          <a href="resepsionis.return.html"
+            ><i class="fas fa-undo"></i> Pengembalian</a
+          >
+          <a href="../index.html" class="logout"
+            ><i class="fas fa-sign-out-alt"></i> Logout</a
+          >
+        </nav>
+      </aside>
+      <main class="main">
+        <header class="header">
+          <button class="hamburger" onclick="toggleSidebar()">☰</button>
+          <h2>Pencarian Buku</h2>
+          <div class="profile">Resepsionis</div>
+        </header>
+        <section class="content">
+          <div class="toolbar">
+            <input
+              id="searchInput"
+              placeholder="Masukkan judul, pengarang, atau id..."
+            />
+          </div>
+          <div class="panel">
+            <table id="searchResults">
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>ID</th>
+                  <th>Judul</th>
+                  <th>Pengarang</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="app.js"></script>
+    <script>
+      const tbody = document.querySelector("#searchResults tbody");
+      function render(list) {
+        tbody.innerHTML = "";
+        list.forEach((b, i) => {
+          const tr = document.createElement("tr");
+          const status = b.available ? "Tersedia" : "Dipinjam";
+          tr.innerHTML = `<td>${i + 1}</td><td>${b.id}</td><td>${
+            b.title
+          }</td><td>${b.author}</td><td>${status}</td>`;
+          tbody.appendChild(tr);
+        });
+      }
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        const q = e.target.value.toLowerCase();
+        render(
+          window.DATA.books.filter(
+            (b) =>
+              b.title.toLowerCase().includes(q) ||
+              b.author.toLowerCase().includes(q) ||
+              b.id.toLowerCase().includes(q)
+          )
+        );
+      });
+      render(window.DATA.books);
+    </script>
+    <script>
+      function toggleSidebar() {
+        const sidebar = document.querySelector(".sidebar");
+        sidebar.classList.toggle("open");
+      }
+      document.querySelector(".logout").addEventListener("click", function (e) {
+        if (!confirm("Apakah Anda yakin ingin keluar?")) {
+          e.preventDefault();
+        }
+      });
+    </script>
+  </body>
+</html>

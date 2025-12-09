@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Daftar Anggota - Admin</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand"><span class="brand-icon">E</span> E-Library</div>
+        <nav>
+          <a href="admin.dashboard.html">Dashboard</a>
+          <a href="admin.books.html">Daftar Buku</a>
+          <a href="admin.member.html" class="active">Daftar Anggota</a>
+          <a href="admin.reports.html">Cetak Laporan</a>
+          <a href="index.html" class="logout">Logout</a>
+        </nav>
+      </aside>
+      <main class="main">
+        <header class="header">
+          <button class="hamburger" onclick="toggleSidebar()">☰</button>
+          <h2>Daftar Anggota</h2>
+          <div class="profile">Admin</div>
+        </header>
+        <section class="content">
+          <div class="toolbar">
+            <button id="addMemberBtn">+ Tambah Anggota</button>
+            <input id="searchMembers" placeholder="Cari nama atau id..." />
+          </div>
+          <div class="panel">
+            <table id="members-table">
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>ID</th>
+                  <th>Nama</th>
+                  <th>Kelas</th>
+                  <th>Email</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="modal" id="memberModal" aria-hidden="true">
+      <div class="modal-box">
+        <h3 id="modalTitleMember">Tambah Anggota</h3>
+        <label>ID<input id="m_id" /></label>
+        <label>Nama<input id="m_name" /></label>
+        <label>Kelas<input id="m_class" /></label>
+        <label>Email<input id="m_email" type="email" /></label>
+        <div class="modal-actions">
+          <button id="saveMember">Simpan</button>
+          <button onclick="closeMemberModal()">Batal</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+      const membersTableBody = document.querySelector("#members-table tbody");
+      function renderMembers(list) {
+        membersTableBody.innerHTML = "";
+        list.forEach((m, i) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td>${i + 1}</td><td>${m.id}</td><td>${
+            m.name
+          }</td><td>${m.class}</td><td>${m.email}</td>
+        <td><button class="btn small" onclick="editMember('${
+          m.id
+        }')"><i class="fas fa-edit"></i></button> <button class="btn danger small" onclick="deleteMember('${
+            m.id
+          }')">Hapus</button></td>`;
+          membersTableBody.appendChild(tr);
+        });
+      }
+      document
+        .getElementById("searchMembers")
+        .addEventListener("input", (e) => {
+          const q = e.target.value.toLowerCase();
+          renderMembers(
+            window.DATA.members.filter(
+              (m) =>
+                m.name.toLowerCase().includes(q) ||
+                m.id.toLowerCase().includes(q)
+            )
+          );
+        });
+
+      document.getElementById("addMemberBtn").addEventListener("click", () => {
+        document
+          .getElementById("memberModal")
+          .setAttribute("aria-hidden", "false");
+        document.getElementById("modalTitleMember").innerText =
+          "Tambah Anggota";
+        document.getElementById("m_id").value =
+          "M" + (window.DATA.members.length + 1).toString().padStart(3, "0");
+        document.getElementById("m_name").value = "";
+        document.getElementById("m_class").value = "";
+        document.getElementById("m_email").value = "";
+      });
+
+      function closeMemberModal() {
+        document
+          .getElementById("memberModal")
+          .setAttribute("aria-hidden", "true");
+      }
+      document.getElementById("saveMember").addEventListener("click", () => {
+        const newM = {
+          id: document.getElementById("m_id").value,
+          name: document.getElementById("m_name").value,
+          class: document.getElementById("m_class").value,
+          email: document.getElementById("m_email").value,
+        };
+        const idx = window.DATA.members.findIndex((x) => x.id === newM.id);
+        if (idx >= 0) window.DATA.members[idx] = newM;
+        else window.DATA.members.push(newM);
+        closeMemberModal();
+        renderMembers(window.DATA.members);
+      });
+
+      function editMember(id) {
+        const m = window.DATA.members.find((x) => x.id === id);
+        if (!m) return alert("Tidak ditemukan");
+        document.getElementById("modalTitleMember").innerText = "Edit Anggota";
+        document.getElementById("m_id").value = m.id;
+        document.getElementById("m_name").value = m.name;
+        document.getElementById("m_class").value = m.class;
+        document.getElementById("m_email").value = m.email;
+        document
+          .getElementById("memberModal")
+          .setAttribute("aria-hidden", "false");
+      }
+
+      function deleteMember(id) {
+        if (!confirm("Hapus anggota?")) return;
+        window.DATA.members = window.DATA.members.filter((x) => x.id !== id);
+        renderMembers(window.DATA.members);
+      }
+
+      renderMembers(window.DATA.members);
+    </script>
+    <script>
+      function toggleSidebar() {
+        const sidebar = document.querySelector(".sidebar");
+        sidebar.classList.toggle("open");
+      }
+      document.querySelector(".logout").addEventListener("click", function (e) {
+        if (!confirm("Apakah Anda yakin ingin keluar?")) {
+          e.preventDefault();
+        }
+      });
+    </script>
+  </body>
+</html>

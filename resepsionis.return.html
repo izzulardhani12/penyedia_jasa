@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Pengembalian - Resepsionis</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand"><span class="brand-icon">E</span> E-Library</div>
+        <nav>
+          <a href="resepsionis.dashboard.html"
+            ><i class="fas fa-tachometer-alt"></i> Dashboard</a
+          >
+          <a href="resepsionis.search.html"
+            ><i class="fas fa-search"></i> Pencarian Buku</a
+          >
+          <a href="resepsionis.borrow.html"
+            ><i class="fas fa-hand-holding"></i> Peminjaman</a
+          >
+          <a href="resepsionis.return.html" class="active"
+            ><i class="fas fa-undo"></i> Pengembalian</a
+          >
+          <a href="index.html" class="logout"
+            ><i class="fas fa-sign-out-alt"></i> Logout</a
+          >
+        </nav>
+      </aside>
+      <main class="main">
+        <header class="header">
+          <button class="hamburger" onclick="toggleSidebar()">☰</button>
+          <h2>Pengembalian</h2>
+          <div class="profile">Resepsionis</div>
+        </header>
+        <section class="content">
+          <div class="toolbar">
+            <button id="addReturnBtn">+ Tambah Pengembalian</button>
+          </div>
+          <div class="panel" id="returnForm" style="display: none">
+            <label
+              >Nama Buku<input id="returnBook" placeholder="Belajar JavaScript"
+            /></label>
+            <label
+              >Nama Anggota<input id="returnMember" placeholder="Ahmad Rahman"
+            /></label>
+            <label
+              >Tanggal Pengembalian<input id="returnDate" type="date"
+            /></label>
+            <div class="modal-actions">
+              <button id="returnBtn" type="button" onclick="doReturn()">
+                Proses Pengembalian
+              </button>
+              <button
+                id="cancelReturnBtn"
+                type="button"
+                onclick="cancelReturnEdit()"
+                style="display: none"
+              >
+                Batal
+              </button>
+            </div>
+          </div>
+          <div class="panel">
+            <h4>Daftar Pengembalian</h4>
+            <table id="returnsTable">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Buku</th>
+                  <th>Anggota</th>
+                  <th>Tanggal Pengembalian</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+    <!-- Custom Confirmation Dialog -->
+    <div id="confirmReturnDialog" class="modal" style="display: none">
+      <div class="modal-box">
+        <h3>Konfirmasi Hapus</h3>
+        <p>Apakah Anda yakin ingin menghapus pengembalian ini?</p>
+        <div class="modal-actions">
+          <button onclick="confirmReturnDelete(true)">Iya</button>
+          <button onclick="confirmReturnDelete(false)">Tidak</button>
+        </div>
+      </div>
+    </div>
+    <script src="app.js"></script>
+    <script>
+      let editingReturnId = null;
+      let deleteReturnId = null;
+
+      function doReturn() {
+        const bid = document.getElementById("returnBook").value.trim();
+        const mid = document.getElementById("returnMember").value.trim();
+        const returnDateStr = document.getElementById("returnDate").value;
+        console.log("Values:", { bid, mid, returnDateStr });
+        if (!bid || !mid || !returnDateStr) return alert("Isi semua field");
+
+        const book = window.DATA.books.find((b) => b.title === bid);
+        console.log("Book found:", book);
+        if (!book) return alert("Buku tidak ditemukan");
+
+        const member = window.DATA.members.find((m) => m.name === mid);
+        console.log("Member found:", member);
+        if (!member) return alert("Anggota tidak ditemukan");
+
+        const returnDate = new Date(returnDateStr);
+
+        if (editingReturnId) {
+          // Update existing return
+          const returnIndex = window.DATA.returns.findIndex(
+            (r) => r.id === editingReturnId
+          );
+          if (returnIndex !== -1) {
+            window.DATA.returns[returnIndex] = {
+              ...window.DATA.returns[returnIndex],
+              book: bid,
+              member: mid,
+              date: returnDate.toLocaleDateString(),
+            };
+            saveData();
+            alert("Pengembalian berhasil diupdate");
+          }
+          cancelReturnEdit();
+        } else {
+          // New return
+          const newReturn = {
+            id:
+              "R" +
+              (window.DATA.returns.length + 1).toString().padStart(3, "0"),
+            book: bid,
+            member: mid,
+            date: returnDate.toLocaleDateString(),
+          };
+          console.log("New return:", newReturn);
+          window.DATA.returns.push(newReturn);
+          console.log("Returns array:", window.DATA.returns);
+          alert("Pengembalian berhasil dicatat");
+        }
+
+        renderReturns();
+        // Clear form fields
+        document.getElementById("returnBook").value = "";
+        document.getElementById("returnMember").value = "";
+        document.getElementById("returnDate").value = "";
+      }
+
+      function renderReturns() {
+        const tbody = document.querySelector("#returnsTable tbody");
+        tbody.innerHTML = "";
+        window.DATA.returns.forEach((r, i) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td>${r.id}</td><td>${r.book}</td><td>${r.member}</td><td>${r.date}</td><td>Dikembalikan</td><td><button class="btn small" onclick="editReturn('${r.id}')"><i class="fas fa-edit"></i></button> <button class="btn danger small" onclick="deleteReturn('${r.id}')"><i class="fas fa-trash"></i></button></td>`;
+          tbody.appendChild(tr);
+        });
+      }
+
+      function editReturn(id) {
+        const returnItem = window.DATA.returns.find((r) => r.id === id);
+        if (!returnItem) return alert("Pengembalian tidak ditemukan");
+
+        // Fill form with return data
+        document.getElementById("returnBook").value = returnItem.book;
+        document.getElementById("returnMember").value = returnItem.member;
+
+        // Convert date string back to date format for input
+        const returnDate = new Date(returnItem.date);
+        document.getElementById("returnDate").value = returnDate
+          .toISOString()
+          .split("T")[0];
+
+        // Change button text and show cancel button
+        document.getElementById("returnBtn").textContent =
+          "Update Pengembalian";
+        document.getElementById("cancelReturnBtn").style.display =
+          "inline-block";
+
+        // Show form and hide add button
+        document.getElementById("returnForm").style.display = "block";
+        document.getElementById("addReturnBtn").style.display = "none";
+
+        editingReturnId = id;
+      }
+
+      function cancelReturnEdit() {
+        editingReturnId = null;
+        const returnBtn = document.getElementById("returnBtn");
+        returnBtn.textContent = "Proses Pengembalian";
+        document.getElementById("cancelReturnBtn").style.display = "none";
+        // Clear form fields
+        document.getElementById("returnBook").value = "";
+        document.getElementById("returnMember").value = "";
+        document.getElementById("returnDate").value = "";
+        // Hide form and show add button
+        document.getElementById("returnForm").style.display = "none";
+        document.getElementById("addReturnBtn").style.display = "inline-block";
+      }
+
+      function deleteReturn(id) {
+        deleteReturnId = id;
+        const dialog = document.getElementById("confirmReturnDialog");
+        dialog.style.display = "block";
+        dialog.setAttribute("aria-hidden", "false");
+      }
+
+      function confirmReturnDelete(confirmed) {
+        const dialog = document.getElementById("confirmReturnDialog");
+        dialog.style.display = "none";
+        dialog.setAttribute("aria-hidden", "true");
+        if (confirmed && deleteReturnId) {
+          // Filter out the return
+          window.DATA.returns = window.DATA.returns.filter(
+            (r) => r.id !== deleteReturnId
+          );
+          renderReturns();
+          alert("Pengembalian berhasil dihapus");
+        }
+        deleteReturnId = null;
+      }
+
+      document.getElementById("addReturnBtn").addEventListener("click", () => {
+        document.getElementById("returnForm").style.display = "block";
+        document.getElementById("addReturnBtn").style.display = "none";
+      });
+
+      renderReturns();
+    </script>
+    <script>
+      function toggleSidebar() {
+        const sidebar = document.querySelector(".sidebar");
+        sidebar.classList.toggle("open");
+      }
+      document.querySelector(".logout").addEventListener("click", function (e) {
+        if (!confirm("Apakah Anda yakin ingin keluar?")) {
+          e.preventDefault();
+        }
+      });
+    </script>
+  </body>
+</html>

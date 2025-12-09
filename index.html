@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Login - E-Library</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+  </head>
+  <body class="login-page">
+    <div class="login-card">
+      <div class="logo-line">
+        <div class="logo-circle">E</div>
+        <h1>E-Library</h1>
+      </div>
+      <form id="loginForm">
+        <label for="username">Username</label>
+        <input type="text" id="username" required />
+        <label for="password">Password</label>
+        <input type="password" id="password" required />
+        <label for="role"><i class="fas fa-user-tag"></i> Pilih Peran</label>
+        <select id="role" required>
+          <option value="admin">Admin</option>
+          <option value="resepsionis">Resepsionis</option>
+        </select>
+        <button type="submit"><i class="fas fa-sign-in-alt"></i> Login</button>
+      </form>
+      <p class="muted">
+        Dibuat Oleh Ihsan, Izzul, Erriel
+      </p>
+    </div>
+    <script>
+      document
+        .getElementById("loginForm")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+          const username = document.getElementById("username").value;
+          const password = document.getElementById("password").value;
+          const role = document.getElementById("role").value;
+
+          if (
+            role === "admin" &&
+            username === "admin" &&
+            password === "admin"
+          ) {
+            location.href = "admin.dashboard.html";
+          } else if (
+            role === "resepsionis" &&
+            username === "resepsionis" &&
+            password === "resepsionis"
+          ) {
+            location.href = "resepsionis.dashboard.html";
+          } else {
+            alert("Username, password, atau peran salah!");
+          }
+        });
+    </script>
+  </body>
+</html>

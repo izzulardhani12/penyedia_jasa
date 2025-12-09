@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Cetak Laporan - Admin</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand"><span class="brand-icon">E</span> E-Library</div>
+        <nav>
+          <a href="admin.dashboard.html"
+            ><i class="fas fa-tachometer-alt"></i> Dashboard</a
+          >
+          <a href="admin.books.html"><i class="fas fa-book"></i> Daftar Buku</a>
+          <a href="admin.member.html"
+            ><i class="fas fa-users"></i> Daftar Anggota</a
+          >
+          <a href="admin.reports.html" class="active"
+            ><i class="fas fa-file-alt"></i> Cetak Laporan</a
+          >
+          <a href="../index.html" class="logout"
+            ><i class="fas fa-sign-out-alt"></i> Logout</a
+          >
+        </nav>
+      </aside>
+      <main class="main">
+        <header class="header">
+          <button class="hamburger">☰</button>
+          <h2>Cetak Laporan</h2>
+          <div class="profile">Admin</div>
+        </header>
+        <section class="content">
+          <div class="panel">
+            <h3>Laporan Daftar Buku</h3>
+            <button onclick="printBooks()">Cetak / Simpan PDF</button>
+            <div id="reportBooksArea">
+              <h4>Daftar Buku</h4>
+              <table id="reportBooks">
+                <thead>
+                  <tr>
+                    <th>No</th>
+                    <th>ID</th>
+                    <th>Judul</th>
+                    <th>Pengarang</th>
+                    <th>Penerbit</th>
+                    <th>Tahun</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Laporan Daftar Anggota</h3>
+            <button onclick="printMembers()">Cetak / Simpan PDF</button>
+            <div id="reportMembersArea">
+              <h4>Daftar Anggota</h4>
+              <table id="reportMembers">
+                <thead>
+                  <tr>
+                    <th>No</th>
+                    <th>ID</th>
+                    <th>Nama</th>
+                    <th>Kelas</th>
+                    <th>Email</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Laporan Daftar Peminjaman</h3>
+            <button onclick="printLoans()">Cetak / Simpan PDF</button>
+            <div id="reportLoansArea">
+              <h4>Daftar Peminjaman</h4>
+              <table id="reportLoans">
+                <thead>
+                  <tr>
+                    <th>No</th>
+                    <th>ID</th>
+                    <th>Anggota</th>
+                    <th>Buku</th>
+                    <th>Tanggal Pinjam</th>
+                    <th>Tanggal Kembali</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Laporan Daftar Pengembalian</h3>
+            <button onclick="printReturns()">Cetak / Simpan PDF</button>
+            <div id="reportReturnsArea">
+              <h4>Daftar Pengembalian</h4>
+              <table id="reportReturns">
+                <thead>
+                  <tr>
+                    <th>No</th>
+                    <th>ID</th>
+                    <th>Buku</th>
+                    <th>Anggota</th>
+                    <th>Tanggal Pengembalian</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="app.js"></script>
+    <script>
+      function printBooks() {
+        const w = window.open("", "_blank");
+        const html = `<html><head><title>Laporan Buku</title><style>body{font-family:sans-serif;padding:20px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccc;padding:6px}</style></head><body>${
+          document.getElementById("reportBooksArea").innerHTML
+        }</body></html>`;
+        w.document.write(html);
+        w.document.close();
+        w.print();
+      }
+
+      function printMembers() {
+        const w = window.open("", "_blank");
+        const html = `<html><head><title>Laporan Anggota</title><style>body{font-family:sans-serif;padding:20px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccc;padding:6px}</style></head><body>${
+          document.getElementById("reportMembersArea").innerHTML
+        }</body></html>`;
+        w.document.write(html);
+        w.document.close();
+        w.print();
+      }
+
+      function printLoans() {
+        const w = window.open("", "_blank");
+        const html = `<html><head><title>Laporan Peminjaman</title><style>body{font-family:sans-serif;padding:20px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccc;padding:6px}</style></head><body>${
+          document.getElementById("reportLoansArea").innerHTML
+        }</body></html>`;
+        w.document.write(html);
+        w.document.close();
+        w.print();
+      }
+
+      function printReturns() {
+        const w = window.open("", "_blank");
+        const html = `<html><head><title>Laporan Pengembalian</title><style>body{font-family:sans-serif;padding:20px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccc;padding:6px}</style></head><body>${
+          document.getElementById("reportReturnsArea").innerHTML
+        }</body></html>`;
+        w.document.write(html);
+        w.document.close();
+        w.print();
+      }
+
+      // Populate books table
+      const booksTbody = document.querySelector("#reportBooks tbody");
+      window.DATA.books.forEach((b, i) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${i + 1}</td><td>${b.id}</td><td>${
+          b.title
+        }</td><td>${b.author}</td><td>${b.publisher}</td><td>${
+          b.year
+        }</td><td>${b.available ? "Tersedia" : "Dipinjam"}</td>`;
+        booksTbody.appendChild(tr);
+      });
+
+      // Populate members table
+      const membersTbody = document.querySelector("#reportMembers tbody");
+      window.DATA.members.forEach((m, i) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${i + 1}</td><td>${m.id}</td><td>${
+          m.name
+        }</td><td>${m.class}</td><td>${m.email}</td>`;
+        membersTbody.appendChild(tr);
+      });
+
+      // Populate loans table
+      const loansTbody = document.querySelector("#reportLoans tbody");
+      window.DATA.loans.forEach((l, i) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${i + 1}</td><td>${l.id}</td><td>${
+          l.member
+        }</td><td>${l.book}</td><td>${l.borrowDate}</td><td>${
+          l.returnDate
+        }</td><td>${l.status}</td>`;
+        loansTbody.appendChild(tr);
+      });
+
+      // Populate returns table
+      const returnsTbody = document.querySelector("#reportReturns tbody");
+      window.DATA.returns.forEach((r, i) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${i + 1}</td><td>${r.id}</td><td>${
+          r.book
+        }</td><td>${r.member}</td><td>${r.date}</td>`;
+        returnsTbody.appendChild(tr);
+      });
+    </script>
+    <script>
+      function toggleSidebar() {
+        const sidebar = document.querySelector(".sidebar");
+        sidebar.classList.toggle("open");
+      }
+      document
+        .querySelector(".hamburger")
+        .addEventListener("click", toggleSidebar);
+      document.querySelector(".logout").addEventListener("click", function (e) {
+        if (!confirm("Apakah Anda yakin ingin keluar?")) {
+          e.preventDefault();
+        }
+      });
+    </script>
+  </body>
+</html>

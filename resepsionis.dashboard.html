@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Resepsionis Dashboard - E-Library</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand"><span class="brand-icon">E</span> E-Library</div>
+        <nav>
+          <a href="resepsionis.dashboard.html" class="active"
+            ><i class="fas fa-tachometer-alt"></i> Dashboard</a
+          >
+          <a href="resepsionis.search.html"
+            ><i class="fas fa-search"></i> Pencarian Buku</a
+          >
+          <a href="resepsionis.borrow.html"
+            ><i class="fas fa-hand-holding"></i> Peminjaman</a
+          >
+          <a href="resepsionis.return.html"
+            ><i class="fas fa-undo"></i> Pengembalian</a
+          >
+          <a href="index.html" class="logout"
+            ><i class="fas fa-sign-out-alt"></i> Logout</a
+          >
+        </nav>
+      </aside>
+      <main class="main">
+        <header class="header">
+          <button class="hamburger" onclick="toggleSidebar()">☰</button>
+          <h2>Resepsionis</h2>
+          <div class="profile">Resepsionis</div>
+        </header>
+        <section class="content dashboard-content">
+          <div class="cards">
+            <div class="card">
+              <h3 id="r-available">25</h3>
+              <p>Buku Tersedia</p>
+            </div>
+            <div class="card">
+              <h3 id="r-due">11</h3>
+              <p>Pengembalian Hari Ini</p>
+            </div>
+            <div class="card">
+              <h3 id="r-today">11</h3>
+              <p>Peminjaman Hari Ini</p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="../assets/js/app.js"></script>
+    <script>
+      document.getElementById("r-available").innerText =
+        window.DATA.books.length;
+      document.getElementById("r-due").innerText = 5;
+      document.getElementById("r-today").innerText = 5;
+
+      document.getElementById("quickSearch").addEventListener("input", (e) => {
+        const q = e.target.value.toLowerCase();
+        const res = window.DATA.books.filter(
+          (b) =>
+            b.title.toLowerCase().includes(q) ||
+            b.author.toLowerCase().includes(q)
+        );
+        const container = document.getElementById("quickResults");
+        container.innerHTML = "";
+        res.slice(0, 10).forEach((b) => {
+          const div = document.createElement("div");
+          div.className = "result";
+          div.innerHTML = `<strong>${b.title}</strong> <span class="muted">${b.author}</span>`;
+          container.appendChild(div);
+        });
+      });
+    </script>
+    <script>
+      function toggleSidebar() {
+        const sidebar = document.querySelector(".sidebar");
+        sidebar.classList.toggle("open");
+      }
+      document.querySelector(".logout").addEventListener("click", function (e) {
+        if (!confirm("Apakah Anda yakin ingin keluar?")) {
+          e.preventDefault();
+        }
+      });
+    </script>
+  </body>
+</html>
